@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>Тест: Проверка знаний</title>
+  <style>
+    :root {
+      --reb-pink: #ED3269;
+      --reb-dark: #1E1E1E;
+      --reb-bg: #F5F7FA;
+      --card-bg: #FFFFFF;
+      --border-color: #E2E8F0;
+      --hover-bg: #F8FAFC;
+      --correct-bg: #F0FDF4;
+      --correct-border: #86EFAC;
+      --correct-text: #166534;
+      --wrong-bg: #FEF2F2;
+      --wrong-border: #FCA5A5;
+      --wrong-text: #991B1B;
+      --btn-yellow: #FFCA28;
+      --btn-yellow-hover: #FFB300;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background-color: var(--reb-bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: var(--reb-dark);
+    }
+
+    .logo {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      height: 40px;
+      z-index: 10;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Общие стили для экранов */
+    .screen {
+      display: none;
+      animation: fadeIn 0.4s ease;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Интро и Результат */
+    .intro-card, .result-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 50px 40px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      text-align: center;
+      width: 100%;
+      border: 1px solid var(--border-color);
+    }
+
+    .character-img {
+      max-width: 250px;
+      height: auto;
+      margin-bottom: 25px;
+    }
+
+    .title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 15px;
+      color: var(--reb-dark);
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: #64748B;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      background: var(--btn-yellow);
+      color: #333;
+      border: none;
+      padding: 16px 40px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 10px rgba(255, 202, 40, 0.3);
+    }
+
+    .btn:hover {
+      background: var(--btn-yellow-hover);
+      transform: translateY(-2px);
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Кнопка сброса (Попробовать снова) */
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #CBD5E1;
+      color: #475569;
+      box-shadow: none;
+      padding: 12px 30px;
+      margin-top: 15px;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-outline:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+      transform: translateY(0);
+    }
+
+    /* Стили самого теста */
+    .question-box {
+      background: var(--card-bg);
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 30px 40px;
+      width: 100%;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+      text-align: center;
+      position: relative;
+    }
+
+    .question-counter {
+      position: absolute;
+      top: 20px;
+      left: 25px;
+      font-style: italic;
+      color: #94A3B8;
+      font-size: 1rem;
+    }
+
+    .question-text {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--reb-dark);
+      margin-top: 20px;
+      line-height: 1.4;
+    }
+
+    .options-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      background: var(--card-bg);
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 20px 25px;
+      font-size: 1.1rem;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .option:hover:not(.disabled) {
+      background: var(--hover-bg);
+      border-color: #CBD5E1;
+    }
+
+    .option.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 500;
+    }
+
+    .option.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 500;
+    }
+
+    .option.disabled {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .icon-status {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      margin-left: 15px;
+    }
+
+    .icon-status.correct-icon {
+      background: #86EFAC;
+      color: #14532D;
+    }
+
+    .icon-status.wrong-icon {
+      background: #FCA5A5;
+      color: #7F1D1D;
+    }
+
+    .next-btn-container {
+      margin-top: 30px;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Оформление блока результатов */
+    .result-score-badge {
+      background: var(--card-bg);
+      color: var(--reb-dark);
+      font-size: 1.5rem;
+      font-weight: bold;
+      padding: 8px 24px;
+      border-radius: 12px;
+      border: 1px solid #E2E8F0;
+      display: inline-block;
+      margin-top: -20px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    @media (max-width: 768px) {
+      .question-box { padding: 30px 20px; }
+      .question-text { font-size: 1.3rem; margin-top: 15px; }
+      .option { padding: 15px 20px; font-size: 1rem; }
+      .logo { height: 30px; top: 15px; right: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Логотип -->
+  <img src="logo.png" alt="Rebotica" class="logo">
+
+  <div class="container">
+    
+    <!-- ЭКРАН 1: ИНТРО -->
+    <div id="introScreen" class="screen active">
+      <div class="intro-card">
+        <img src="арти.png" alt="Арти" class="character-img" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'150\' height=\'150\'><circle cx=\'75\' cy=\'75\' r=\'70\' fill=\'%23ED3269\'/><text x=\'50%\' y=\'50%\' fill=\'white\' font-size=\'20\' text-anchor=\'middle\' dy=\'.3em\'>Арти</text></svg>'">
+        <h1 class="title">Давай проверим твои знания!</h1>
+        <p class="subtitle">Ответь на 13 вопросов об основах дизайна, трейлеров и использования нейросетей.</p>
+        <button class="btn" onclick="startQuiz()">Начать тест</button>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 2: ТЕСТ -->
+    <div id="quizScreen" class="screen">
+      <div class="question-box">
+        <div class="question-counter" id="questionCounter">1/13</div>
+        <h2 class="question-text" id="questionText">Текст вопроса</h2>
+      </div>
+      
+      <div class="options-container" id="optionsContainer">
+        <!-- Варианты ответов генерируются через JS -->
+      </div>
+
+      <div class="next-btn-container">
+        <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Далее</button>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 3: РЕЗУЛЬТАТ -->
+    <div id="resultScreen" class="screen">
+      <img src="нейро.png" alt="Нейро" class="character-img" style="margin-bottom: 0; z-index: 1;" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'200\'><rect width=\'200\' height=\'200\' fill=\'%231E1E1E\' rx=\'20\'/><text x=\'50%\' y=\'50%\' fill=\'white\' font-size=\'20\' text-anchor=\'middle\' dy=\'.3em\'>Нейро</text></svg>'">
+      <div class="intro-card" style="padding-top: 30px; margin-top: -20px; z-index: 2;">
+        <div class="result-score-badge" id="scoreBadge">12/13</div>
+        <h1 class="title" id="resultTitle">Отличный результат!</h1>
+        <button class="btn-outline" onclick="resetQuiz()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Попробовать снова
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // База вопросов из документа
+    const questions = [
+      {
+        question: "Зачем нужна обложка для игры?",
+        options: [
+          "Чтобы привлечь внимание, передать атмосферу игры и дать понять, о чём она, одним взглядом.",
+          "Чтобы инструкция к игре не потерялась.",
+          "Чтобы разработчики могли поставить свою подпись.",
+          "Чтобы занять свободное место на полке."
+        ],
+        correct: 0
+      },
+      {
+        question: "Назови три главных принципа дизайна обложки.",
+        options: [
+          "Шрифт, анимация, цена.",
+          "Фокус, композиция, цвет.",
+          "Персонаж, сюжет, геймплей."
+        ],
+        correct: 1
+      },
+      {
+        question: "Что такое композиция в дизайне?",
+        options: [
+          "Это расположение элементов на обложке. Чтобы обложка была читаемой, нужно логично разместить фон, персонажей и текст.",
+          "Это самый большой элемент на изображении.",
+          "Это программа для создания графики."
+        ],
+        correct: 0
+      },
+      {
+        question: "Как цвет влияет на восприятие обложки?",
+        options: [
+          "Цвет задаёт настроение. Тёплые цвета — для весёлой игры, холодные — для загадочной или мрачной.",
+          "Цвет нужен только для того, чтобы обложка была яркой.",
+          "Цветом можно исправить плохую композицию."
+        ],
+        correct: 0
+      },
+      {
+        question: "Что такое \"крючок\" в трейлере?",
+        options: [
+          "Захватывающий момент в начале, который привлекает внимание.",
+          "Музыка в конце трейлера.",
+          "Длинное вступление."
+        ],
+        correct: 0
+      },
+      {
+        question: "Какой инструмент в CapCut используется для обрезки видео?",
+        options: [
+          "Иконка \"Текст\".",
+          "Ползунки на таймлайне.",
+          "Иконка \"Аудио\".",
+          "Иконка \"Эффекты\"."
+        ],
+        correct: 1
+      },
+      {
+        question: "Как добавить музыку в CapCut?",
+        options: [
+          "Перетащить музыку на таймлайн.",
+          "Импортировать музыку и добавить её на таймлайн",
+          "Нажать на иконку \"Экспорт\"."
+        ],
+        correct: 1
+      },
+      {
+        question: "Зачем нужно чередовать быстрые и медленные кадры?",
+        options: [
+          "Чтобы усложнить монтаж.",
+          "Чтобы создать динамику и удерживать внимание зрителя.",
+          "Чтобы видео дольше загружалось."
+        ],
+        correct: 1
+      },
+      {
+        question: "Какую роль играет музыка в трейлере?",
+        options: [
+          "Она отвлекает зрителя.",
+          "Она нужна только для фона.",
+          "Она усиливает эмоции и поддерживает атмосферу."
+        ],
+        correct: 2
+      },
+      {
+        question: "Какую роль играет ИИ в создании обложки?",
+        options: [
+          "ИИ полностью заменяет дизайнера",
+          "ИИ пишет текст для обложки",
+          "ИИ помогает сгенерировать изображения по описанию, но идея и дизайн остаются за человеком",
+          "ИИ тестирует готовую обложку"
+        ],
+        correct: 2
+      },
+      {
+        question: "Какие три ключевых элемента должны быть описаны в дизайн-документе для каждого кадра?",
+        options: [
+          "Название, цена, длительность",
+          "Герой, враг, фон",
+          "Действие, звук, эмоция",
+          "Шрифт, цвет, размер"
+        ],
+        correct: 2
+      },
+      {
+        question: "Какой этап следует после генерации сценария в процессе создания трейлера?",
+        options: [
+          "Запись голоса",
+          "Создание изображений для кадров с помощью ИИ",
+          "Написание кода"
+        ],
+        correct: 1
+      },
+      {
+        question: "Что помогает сделать трейлер более захватывающим и понятным для зрителя?",
+        options: [
+          "Случайный набор кадров",
+          "Заранее продуманные кадры, эмоции и звуки",
+          "Использование только чёрно-белых изображений"
+        ],
+        correct: 1
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const introScreen = document.getElementById('introScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    
+    const questionCounter = document.getElementById('questionCounter');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    const scoreBadge = document.getElementById('scoreBadge');
+    const resultTitle = document.getElementById('resultTitle');
+
+    // SVG иконки
+    const checkIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+    const crossIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+    function startQuiz() {
+      introScreen.classList.remove('active');
+      quizScreen.classList.add('active');
+      currentQuestionIndex = 0;
+      score = 0;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const currentData = questions[currentQuestionIndex];
+      
+      // Обновляем текст и счетчик
+      questionCounter.textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+      questionText.textContent = currentData.question;
+      
+      // Сбрасываем контейнер с ответами и кнопку
+      optionsContainer.innerHTML = '';
+      nextBtn.style.display = 'none';
+
+      // Если это последний вопрос, меняем текст кнопки
+      if (currentQuestionIndex === questions.length - 1) {
+        nextBtn.textContent = 'Узнать результат';
+      } else {
+        nextBtn.textContent = 'Далее';
+      }
+
+      // Генерируем варианты
+      currentData.options.forEach((optionText, index) => {
+        const optionDiv = document.createElement('div');
+        optionDiv.className = 'option';
+        optionDiv.innerHTML = `<span>${optionText}</span>`;
+        
+        optionDiv.addEventListener('click', () => selectOption(index, optionDiv));
+        optionsContainer.appendChild(optionDiv);
+      });
+    }
+
+    function selectOption(selectedIndex, selectedDiv) {
+      const currentData = questions[currentQuestionIndex];
+      const allOptions = optionsContainer.children;
+
+      // Блокируем все варианты после выбора
+      for (let i = 0; i < allOptions.length; i++) {
+        allOptions[i].classList.add('disabled');
+      }
+
+      // Проверка правильности
+      const isCorrect = (selectedIndex === currentData.correct);
+
+      if (isCorrect) {
+        score++;
+        selectedDiv.classList.add('correct');
+        selectedDiv.innerHTML += `<div class="icon-status correct-icon">${checkIcon}</div>`;
+      } else {
+        selectedDiv.classList.add('wrong');
+        selectedDiv.innerHTML += `<div class="icon-status wrong-icon">${crossIcon}</div>`;
+        
+        // Подсвечиваем правильный ответ, если ошиблись
+        const correctDiv = allOptions[currentData.correct];
+        correctDiv.classList.add('correct');
+        correctDiv.innerHTML += `<div class="icon-status correct-icon">${checkIcon}</div>`;
+      }
+
+      // Показываем кнопку "Далее"
+      nextBtn.style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      
+      if (currentQuestionIndex < questions.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quizScreen.classList.remove('active');
+      resultScreen.classList.add('active');
+      
+      scoreBadge.textContent = `${score}/${questions.length}`;
+      
+      if (score === questions.length) {
+        resultTitle.textContent = 'Идеальный результат!';
+      } else if (score >= questions.length * 0.7) {
+        resultTitle.textContent = 'Отличный результат!';
+      } else if (score >= questions.length * 0.5) {
+        resultTitle.textContent = 'Хороший результат!';
+      } else {
+        resultTitle.textContent = 'Нужно еще потренироваться!';
+      }
+    }
+
+    function resetQuiz() {
+      resultScreen.classList.remove('active');
+      introScreen.classList.add('active');
+    }
+
+  </script>
+</body>
+</html>
